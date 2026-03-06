@@ -1,0 +1,246 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  permissions Json
+  users       User[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  password      String // Hashed password
+  name          String
+  phone         String?
+  roleId        String
+  role          Role           @relation(fields: [roleId], references: [id])
+  status        Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  auditLogs     AuditLog[]
+  disbursements Disbursement[]
+}
+
+model Category {
+  id          String     @id @default(cuid())
+  nameEn      String
+  nameAr      String
+  description String?
+  parentId    String?
+  parent      Category?  @relation("SubCategories", fields: [parentId], references: [id])
+  children    Category[] @relation("SubCategories")
+  products    Product[]
+  status      Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Unit {
+  id        String    @id @default(cuid())
+  nameEn    String
+  nameAr    String
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Supplier {
+  id          String     @id @default(cuid())
+  name        String
+  companyName String?
+  phone       String?
+  email       String?
+  address     String?
+  city        String?
+  notes       String?
+  status      Boolean    @default(true)
+  balance     Decimal    @default(0)
+  products    Product[]
+  purchases   Purchase[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Client {
+  id          String    @id @default(cuid())
+  name        String
+  companyName String?
+  phone       String?
+  email       String?
+  address     String?
+  city        String?
+  clientType  String    @default("wholesale")
+  notes       String?
+  status      Boolean   @default(true)
+  balance     Decimal   @default(0)
+  invoices    Invoice[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Warehouse {
+  id            String           @id @default(cuid())
+  nameEn        String
+  nameAr        String
+  location      String?
+  manager       String?
+  notes         String?
+  status        Boolean          @default(true)
+  stocks        WarehouseStock[]
+  movementsFrom StockMovement[]  @relation("FromWarehouse")
+  movementsTo   StockMovement[]  @relation("ToWarehouse")
+  invoices      Invoice[]
+  purchases     Purchase[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+}
+
+model Product {
+  id            String           @id @default(cuid())
+  nameEn        String
+  nameAr        String
+  sku           String?          @unique
+  categoryId    String?
+  category      Category?        @relation(fields: [categoryId], references: [id])
+  supplierId    String?
+  supplier      Supplier?        @relation(fields: [supplierId], references: [id])
+  unitId        String
+  unit          Unit             @relation(fields: [unitId], references: [id])
+  costPrice     Decimal          @default(0)
+  profitType    String           @default("amount")
+  profitValue   Decimal          @default(0)
+  sellingPrice  Decimal          @default(0)
+  status        Boolean          @default(true)
+  stocks        WarehouseStock[]
+  movements     StockMovement[]
+  invoiceLines  InvoiceLine[]
+  purchaseLines PurchaseLine[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+}
+
+model WarehouseStock {
+  id          String    @id @default(cuid())
+  warehouseId String
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+  productId   String
+  product     Product   @relation(fields: [productId], references: [id])
+  quantity    Int       @default(0)
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([warehouseId, productId])
+}
+
+model StockMovement {
+  id              String     @id @default(cuid())
+  productId       String
+  product         Product    @relation(fields: [productId], references: [id])
+  fromWarehouseId String?
+  fromWarehouse   Warehouse? @relation("FromWarehouse", fields: [fromWarehouseId], references: [id])
+  toWarehouseId   String?
+  toWarehouse     Warehouse? @relation("ToWarehouse", fields: [toWarehouseId], references: [id])
+  quantity        Int
+  type            String
+  reason          String?
+  referenceId     String?
+  createdAt       DateTime   @default(now())
+}
+
+model Invoice {
+  id             String        @id @default(cuid())
+  invoiceNumber  String        @unique
+  clientId       String
+  client         Client        @relation(fields: [clientId], references: [id])
+  warehouseId    String
+  warehouse      Warehouse     @relation(fields: [warehouseId], references: [id])
+  date           DateTime      @default(now())
+  subtotal       Decimal
+  discountAmount Decimal       @default(0)
+  discountType   String        @default("none")
+  discountValue  Decimal       @default(0)
+  grandTotal     Decimal
+  paidAmount     Decimal       @default(0)
+  remaining      Decimal       @default(0)
+  status         String        @default("new")
+  notes          String?
+  lines          InvoiceLine[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model InvoiceLine {
+  id            String  @id @default(cuid())
+  invoiceId     String
+  invoice       Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  productId     String
+  product       Product @relation(fields: [productId], references: [id])
+  qty           Int
+  unitPrice     Decimal
+  profitPerUnit Decimal
+  lineTotal     Decimal
+}
+
+model Purchase {
+  id            String         @id @default(cuid())
+  invoiceNumber String         @unique
+  supplierId    String
+  supplier      Supplier       @relation(fields: [supplierId], references: [id])
+  warehouseId   String
+  warehouse     Warehouse      @relation(fields: [warehouseId], references: [id])
+  date          DateTime       @default(now())
+  grandTotal    Decimal
+  paidAmount    Decimal        @default(0)
+  remaining     Decimal        @default(0)
+  status        String         @default("new")
+  notes         String?
+  lines         PurchaseLine[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model PurchaseLine {
+  id         String   @id @default(cuid())
+  purchaseId String
+  purchase   Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id])
+  qty        Int
+  unitCost   Decimal
+  lineTotal  Decimal
+}
+
+model Disbursement {
+  id          String   @id @default(cuid())
+  amount      Decimal
+  reason      String
+  category    String
+  requesterId String
+  requester   User     @relation(fields: [requesterId], references: [id])
+  status      String   @default("pending")
+  approverId  String?
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  module    String
+  itemId    String?
+  details   Json?
+  createdAt DateTime @default(now())
+}

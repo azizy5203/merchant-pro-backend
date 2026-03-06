@@ -1,0 +1,54 @@
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.AppModule = void 0;
+const common_1 = require("@nestjs/common");
+const config_1 = require("@nestjs/config");
+const prisma_module_1 = require("./prisma/prisma.module");
+const auth_module_1 = require("./auth/auth.module");
+const users_module_1 = require("./users/users.module");
+const roles_module_1 = require("./roles/roles.module");
+const categories_module_1 = require("./categories/categories.module");
+const units_module_1 = require("./units/units.module");
+const suppliers_module_1 = require("./suppliers/suppliers.module");
+const clients_module_1 = require("./clients/clients.module");
+const warehouses_module_1 = require("./warehouses/warehouses.module");
+const products_module_1 = require("./products/products.module");
+const invoices_module_1 = require("./invoices/invoices.module");
+const purchases_module_1 = require("./purchases/purchases.module");
+const disbursements_module_1 = require("./disbursements/disbursements.module");
+const reports_module_1 = require("./reports/reports.module");
+const dashboard_module_1 = require("./dashboard/dashboard.module");
+const audit_log_module_1 = require("./audit-logs/audit-log.module");
+let AppModule = class AppModule {
+};
+exports.AppModule = AppModule;
+exports.AppModule = AppModule = __decorate([
+    (0, common_1.Module)({
+        imports: [
+            config_1.ConfigModule.forRoot({ isGlobal: true }),
+            prisma_module_1.PrismaModule,
+            audit_log_module_1.AuditLogModule,
+            auth_module_1.AuthModule,
+            users_module_1.UsersModule,
+            roles_module_1.RolesModule,
+            categories_module_1.CategoriesModule,
+            units_module_1.UnitsModule,
+            suppliers_module_1.SuppliersModule,
+            clients_module_1.ClientsModule,
+            warehouses_module_1.WarehousesModule,
+            products_module_1.ProductsModule,
+            invoices_module_1.InvoicesModule,
+            purchases_module_1.PurchasesModule,
+            disbursements_module_1.DisbursementsModule,
+            reports_module_1.ReportsModule,
+            dashboard_module_1.DashboardModule,
+        ],
+    })
+], AppModule);
+//# sourceMappingURL=app.module.js.map
