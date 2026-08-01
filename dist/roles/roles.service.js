@@ -23,10 +23,23 @@ let RolesService = class RolesService {
         return this.prisma.role.findUnique({ where: { id } });
     }
     async create(data) {
-        return this.prisma.role.create({ data });
+        return this.prisma.role.create({
+            data: {
+                name: data.name,
+                permissions: data.permissions,
+            },
+        });
     }
     async update(id, data) {
-        return this.prisma.role.update({ where: { id }, data });
+        return this.prisma.role.update({
+            where: { id },
+            data: {
+                ...(data.name !== undefined ? { name: data.name } : {}),
+                ...(data.permissions !== undefined
+                    ? { permissions: data.permissions }
+                    : {}),
+            },
+        });
     }
     async remove(id) {
         return this.prisma.role.delete({ where: { id } });

@@ -1,6 +1,7 @@
 import { OnModuleInit } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
+import { CreateUserDto, UpdateUserDto } from './dto';
 export declare class UsersService implements OnModuleInit {
     private prisma;
     constructor(prisma: PrismaService);
@@ -13,10 +14,10 @@ export declare class UsersService implements OnModuleInit {
             createdAt: Date;
             updatedAt: Date;
         };
-        id: string;
         email: string;
+        id: string;
         name: string;
-        phone: string;
+        phone: string | null;
         roleId: string;
         status: boolean;
         createdAt: Date;
@@ -30,16 +31,16 @@ export declare class UsersService implements OnModuleInit {
             createdAt: Date;
             updatedAt: Date;
         };
-        id: string;
         email: string;
+        id: string;
         name: string;
-        phone: string;
+        phone: string | null;
         roleId: string;
         status: boolean;
         createdAt: Date;
         updatedAt: Date;
-    }>;
-    create(data: any): Promise<{
+    } | null>;
+    create(data: CreateUserDto): Promise<{
         role: {
             id: string;
             name: string;
@@ -47,16 +48,16 @@ export declare class UsersService implements OnModuleInit {
             createdAt: Date;
             updatedAt: Date;
         };
-        id: string;
         email: string;
+        id: string;
         name: string;
-        phone: string;
+        phone: string | null;
         roleId: string;
         status: boolean;
         createdAt: Date;
         updatedAt: Date;
     }>;
-    update(id: string, data: any): Promise<{
+    update(id: string, data: UpdateUserDto): Promise<{
         role: {
             id: string;
             name: string;
@@ -64,10 +65,10 @@ export declare class UsersService implements OnModuleInit {
             createdAt: Date;
             updatedAt: Date;
         };
-        id: string;
         email: string;
+        id: string;
         name: string;
-        phone: string;
+        phone: string | null;
         roleId: string;
         status: boolean;
         createdAt: Date;

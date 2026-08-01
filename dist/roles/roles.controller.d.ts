@@ -1,4 +1,5 @@
 import { RolesService } from './roles.service';
+import { CreateRoleDto, UpdateRoleDto } from './dto';
 export declare class RolesController {
     private readonly rolesService;
     constructor(rolesService: RolesService);
@@ -9,14 +10,14 @@ export declare class RolesController {
         createdAt: Date;
         updatedAt: Date;
     }[]>;
-    create(data: any): Promise<{
+    create(data: CreateRoleDto): Promise<{
         id: string;
         name: string;
         permissions: import(".prisma/client").Prisma.JsonValue;
         createdAt: Date;
         updatedAt: Date;
     }>;
-    update(id: string, data: any): Promise<{
+    update(id: string, data: UpdateRoleDto): Promise<{
         id: string;
         name: string;
         permissions: import(".prisma/client").Prisma.JsonValue;

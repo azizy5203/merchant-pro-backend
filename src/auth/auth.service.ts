@@ -2,6 +2,8 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
+import { AuthResponse } from './dto';
+import { Permissions } from '../common/types';
 
 @Injectable()
 export class AuthService {
@@ -10,7 +12,7 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  async login(email: string, pass: string) {
+  async login(email: string, pass: string): Promise<AuthResponse> {
     const user = await this.prisma.user.findUnique({
       where: { email },
       include: { role: true },
@@ -25,6 +27,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
+    const permissions = (user.role.permissions ?? {}) as Permissions;
     const payload = { email: user.email, sub: user.id };
     return {
       access_token: this.jwtService.sign(payload),
@@ -33,7 +36,7 @@ export class AuthService {
         email: user.email,
         name: user.name,
         role: user.role,
-        permissions: user.role.permissions,
+        permissions,
       },
     };
   }

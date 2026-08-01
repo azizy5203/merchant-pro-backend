@@ -14,7 +14,7 @@ export declare class AuditLogController {
             status: boolean;
             createdAt: Date;
             updatedAt: Date;
-        };
+        } | null;
         id: string;
         userId: string | null;
         action: string;

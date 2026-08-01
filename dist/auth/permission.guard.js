@@ -23,10 +23,11 @@ let PermissionsGuard = class PermissionsGuard {
         if (!requiredPermission) {
             return true;
         }
-        const { user } = context.switchToHttp().getRequest();
+        const request = context.switchToHttp().getRequest();
+        const user = request.user;
         const { module, action } = requiredPermission;
-        const userPermissions = user.role?.permissions || {};
-        const modulePermissions = userPermissions[module] || {};
+        const userPermissions = user.role?.permissions ?? {};
+        const modulePermissions = userPermissions[module] ?? {};
         if (modulePermissions[action] === true) {
             return true;
         }

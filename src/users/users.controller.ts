@@ -12,6 +12,7 @@ import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PermissionsGuard, Permissions } from '../auth/permission.guard';
 import { UsersService } from './users.service';
+import { CreateUserDto, UpdateUserDto } from './dto';
 
 @ApiTags('Users')
 @ApiBearerAuth()
@@ -28,13 +29,13 @@ export class UsersController {
 
   @Post()
   @Permissions('users', 'create')
-  async create(@Body() data: any) {
+  async create(@Body() data: CreateUserDto) {
     return this.usersService.create(data);
   }
 
   @Put(':id')
   @Permissions('users', 'edit')
-  async update(@Param('id') id: string, @Body() data: any) {
+  async update(@Param('id') id: string, @Body() data: UpdateUserDto) {
     return this.usersService.update(id, data);
   }
 

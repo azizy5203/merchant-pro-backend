@@ -8,6 +8,8 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
 import { Prisma } from '@prisma/client';
+import { Permissions } from '../common/types';
+import { CreateUserDto, UpdateUserDto } from './dto';
 
 @Injectable()
 export class UsersService implements OnModuleInit {
@@ -36,7 +38,7 @@ export class UsersService implements OnModuleInit {
       'auditLogs',
     ];
 
-    const fullPermissions: any = {};
+    const fullPermissions: Permissions = {};
     modules.forEach((m) => {
       fullPermissions[m] = {
         view: true,
@@ -55,13 +57,10 @@ export class UsersService implements OnModuleInit {
       });
     } else {
       // Backfill newly introduced modules/permissions for existing Admin role.
-      const current = (adminRole.permissions || {}) as Record<
-        string,
-        Record<string, boolean>
-      >;
-      const merged = { ...current };
+      const current = (adminRole.permissions ?? {}) as Permissions;
+      const merged: Permissions = { ...current };
       modules.forEach((m) => {
-        const currentModulePerms = current[m] || {};
+        const currentModulePerms = current[m] ?? {};
         merged[m] = {
           view: currentModulePerms.view ?? true,
           create: currentModulePerms.create ?? true,
@@ -130,14 +129,14 @@ export class UsersService implements OnModuleInit {
     });
   }
 
-  async create(data: any) {
-    if (!data?.name || !data?.email || !data?.roleId || !data?.password) {
+  async create(data: CreateUserDto) {
+    if (!data.name || !data.email || !data.roleId || !data.password) {
       throw new BadRequestException(
         'name, email, roleId and password are required',
       );
     }
 
-    if (String(data.password).length < 6) {
+    if (data.password.length < 6) {
       throw new BadRequestException('password must be at least 6 characters');
     }
 
@@ -148,14 +147,14 @@ export class UsersService implements OnModuleInit {
       throw new NotFoundException('Role not found');
     }
 
-    const hashedPassword = await bcrypt.hash(String(data.password), 10);
+    const hashedPassword = await bcrypt.hash(data.password, 10);
 
     try {
       return await this.prisma.user.create({
         data: {
-          name: String(data.name),
-          email: String(data.email).toLowerCase(),
-          phone: data.phone || null,
+          name: data.name,
+          email: data.email.toLowerCase(),
+          phone: data.phone ?? null,
           roleId: data.roleId,
           status: data.status ?? true,
           password: hashedPassword,
@@ -185,22 +184,20 @@ export class UsersService implements OnModuleInit {
     }
   }
 
-  async update(id: string, data: any) {
-    const updateData: any = {
-      ...(data?.name !== undefined ? { name: String(data.name) } : {}),
-      ...(data?.email !== undefined
-        ? { email: String(data.email).toLowerCase() }
-        : {}),
-      ...(data?.phone !== undefined ? { phone: data.phone || null } : {}),
-      ...(data?.roleId !== undefined ? { roleId: data.roleId } : {}),
-      ...(data?.status !== undefined ? { status: data.status } : {}),
+  async update(id: string, data: UpdateUserDto) {
+    const updateData: Prisma.UserUpdateInput = {
+      ...(data.name !== undefined ? { name: data.name } : {}),
+      ...(data.email !== undefined ? { email: data.email.toLowerCase() } : {}),
+      ...(data.phone !== undefined ? { phone: data.phone || null } : {}),
+      ...(data.roleId !== undefined ? { roleId: data.roleId } : {}),
+      ...(data.status !== undefined ? { status: data.status } : {}),
     };
 
-    if (data?.password) {
-      if (String(data.password).length < 6) {
+    if (data.password) {
+      if (data.password.length < 6) {
         throw new BadRequestException('password must be at least 6 characters');
       }
-      updateData.password = await bcrypt.hash(String(data.password), 10);
+      updateData.password = await bcrypt.hash(data.password, 10);
     }
 
     try {

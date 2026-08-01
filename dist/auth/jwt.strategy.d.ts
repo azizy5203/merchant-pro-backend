@@ -1,26 +1,12 @@
+import { Strategy } from 'passport-jwt';
 import { PrismaService } from '../prisma/prisma.service';
-declare const JwtStrategy_base: new (...args: any) => any;
+import { AuthUser, JwtPayload } from '../common/types';
+declare const JwtStrategy_base: new (...args: [opt: import("passport-jwt").StrategyOptionsWithRequest] | [opt: import("passport-jwt").StrategyOptionsWithoutRequest]) => Strategy & {
+    validate(...args: any[]): unknown;
+};
 export declare class JwtStrategy extends JwtStrategy_base {
     private prisma;
     constructor(prisma: PrismaService);
-    validate(payload: any): Promise<{
-        permissions: import(".prisma/client").Prisma.JsonValue;
-        role: {
-            id: string;
-            name: string;
-            permissions: import(".prisma/client").Prisma.JsonValue;
-            createdAt: Date;
-            updatedAt: Date;
-        };
-        id: string;
-        email: string;
-        password: string;
-        name: string;
-        phone: string | null;
-        roleId: string;
-        status: boolean;
-        createdAt: Date;
-        updatedAt: Date;
-    }>;
+    validate(payload: JwtPayload): Promise<AuthUser>;
 }
 export {};

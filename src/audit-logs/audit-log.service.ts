@@ -1,6 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
+export interface AuditLogQuery {
+  from?: string;
+  to?: string;
+  userId?: string;
+  action?: string;
+  module?: string;
+  q?: string;
+}
+
 @Injectable()
 export class AuditLogService {
   constructor(private prisma: PrismaService) {}
@@ -10,7 +19,7 @@ export class AuditLogService {
     action: string,
     module: string,
     itemId: string | null,
-    details: any,
+    details: unknown,
   ) {
     return this.prisma.auditLog.create({
       data: {
@@ -23,14 +32,7 @@ export class AuditLogService {
     });
   }
 
-  async findAll(params?: {
-    from?: string;
-    to?: string;
-    userId?: string;
-    action?: string;
-    module?: string;
-    q?: string;
-  }) {
+  async findAll(params?: AuditLogQuery) {
     const from = params?.from
       ? new Date(`${params.from}T00:00:00.000`)
       : undefined;

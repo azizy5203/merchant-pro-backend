@@ -31,7 +31,21 @@ let JwtStrategy = class JwtStrategy extends (0, passport_1.PassportStrategy)(pas
         if (!user || !user.status) {
             throw new common_1.UnauthorizedException('User not found or inactive');
         }
-        return { ...user, permissions: user.role.permissions };
+        const permissions = (user.role.permissions ?? {});
+        return {
+            id: user.id,
+            email: user.email,
+            name: user.name,
+            phone: user.phone,
+            roleId: user.roleId,
+            status: user.status,
+            role: {
+                id: user.role.id,
+                name: user.role.name,
+                permissions,
+            },
+            permissions,
+        };
     }
 };
 exports.JwtStrategy = JwtStrategy;

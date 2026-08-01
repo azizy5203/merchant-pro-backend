@@ -1,4 +1,5 @@
 import { UsersService } from './users.service';
+import { CreateUserDto, UpdateUserDto } from './dto';
 export declare class UsersController {
     private readonly usersService;
     constructor(usersService: UsersService);
@@ -10,16 +11,16 @@ export declare class UsersController {
             createdAt: Date;
             updatedAt: Date;
         };
-        id: string;
         email: string;
+        id: string;
         name: string;
-        phone: string;
+        phone: string | null;
         roleId: string;
         status: boolean;
         createdAt: Date;
         updatedAt: Date;
     }[]>;
-    create(data: any): Promise<{
+    create(data: CreateUserDto): Promise<{
         role: {
             id: string;
             name: string;
@@ -27,16 +28,16 @@ export declare class UsersController {
             createdAt: Date;
             updatedAt: Date;
         };
-        id: string;
         email: string;
+        id: string;
         name: string;
-        phone: string;
+        phone: string | null;
         roleId: string;
         status: boolean;
         createdAt: Date;
         updatedAt: Date;
     }>;
-    update(id: string, data: any): Promise<{
+    update(id: string, data: UpdateUserDto): Promise<{
         role: {
             id: string;
             name: string;
@@ -44,10 +45,10 @@ export declare class UsersController {
             createdAt: Date;
             updatedAt: Date;
         };
-        id: string;
         email: string;
+        id: string;
         name: string;
-        phone: string;
+        phone: string | null;
         roleId: string;
         status: boolean;
         createdAt: Date;

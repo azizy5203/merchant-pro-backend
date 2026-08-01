@@ -18,6 +18,7 @@ const swagger_1 = require("@nestjs/swagger");
 const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
 const permission_guard_1 = require("../auth/permission.guard");
 const roles_service_1 = require("./roles.service");
+const dto_1 = require("./dto");
 let RolesController = class RolesController {
     constructor(rolesService) {
         this.rolesService = rolesService;
@@ -48,7 +49,7 @@ __decorate([
     (0, permission_guard_1.Permissions)('roles', 'create'),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
+    __metadata("design:paramtypes", [dto_1.CreateRoleDto]),
     __metadata("design:returntype", Promise)
 ], RolesController.prototype, "create", null);
 __decorate([
@@ -57,7 +58,7 @@ __decorate([
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:paramtypes", [String, dto_1.UpdateRoleDto]),
     __metadata("design:returntype", Promise)
 ], RolesController.prototype, "update", null);
 __decorate([

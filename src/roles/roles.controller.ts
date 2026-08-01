@@ -12,6 +12,7 @@ import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PermissionsGuard, Permissions } from '../auth/permission.guard';
 import { RolesService } from './roles.service';
+import { CreateRoleDto, UpdateRoleDto } from './dto';
 
 @ApiTags('Roles')
 @ApiBearerAuth()
@@ -28,13 +29,13 @@ export class RolesController {
 
   @Post()
   @Permissions('roles', 'create')
-  async create(@Body() data: any) {
+  async create(@Body() data: CreateRoleDto) {
     return this.rolesService.create(data);
   }
 
   @Put(':id')
   @Permissions('roles', 'edit')
-  async update(@Param('id') id: string, @Body() data: any) {
+  async update(@Param('id') id: string, @Body() data: UpdateRoleDto) {
     return this.rolesService.update(id, data);
   }
 
