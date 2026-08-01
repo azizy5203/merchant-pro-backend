@@ -28,7 +28,9 @@ let AuditLogService = class AuditLogService {
         });
     }
     async findAll(params) {
-        const from = params?.from ? new Date(`${params.from}T00:00:00.000`) : undefined;
+        const from = params?.from
+            ? new Date(`${params.from}T00:00:00.000`)
+            : undefined;
         const to = params?.to ? new Date(`${params.to}T23:59:59.999`) : undefined;
         const logs = await this.prisma.auditLog.findMany({
             where: {

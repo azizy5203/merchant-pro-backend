@@ -27,7 +27,7 @@ let InvoicesService = class InvoicesService {
     async findAll() {
         return this.prisma.invoice.findMany({
             include: { client: true, warehouse: true },
-            orderBy: { date: "desc" },
+            orderBy: { date: 'desc' },
         });
     }
     async create(data, userId) {
@@ -73,7 +73,7 @@ let InvoicesService = class InvoicesService {
                         productId: line.productId,
                         fromWarehouseId: header.warehouseId,
                         quantity: qtyToDeduct,
-                        type: "OUT",
+                        type: 'OUT',
                         reason: `Invoice ${header.invoiceNumber}`,
                         referenceId: invoice.id,
                     },
@@ -86,7 +86,7 @@ let InvoicesService = class InvoicesService {
                     data: { balance: { increment: remainingValue } },
                 });
             }
-            await this.audit.log(userId, "CREATE", "Invoice", invoice.id, invoice);
+            await this.audit.log(userId, 'CREATE', 'Invoice', invoice.id, invoice);
             return invoice;
         });
     }
@@ -96,9 +96,9 @@ let InvoicesService = class InvoicesService {
                 where: { id },
                 include: { lines: true },
             });
-            if (!invoice || invoice.status === "voided")
-                throw new common_1.BadRequestException("Invoice not found or already voided");
-            await tx.invoice.update({ where: { id }, data: { status: "voided" } });
+            if (!invoice || invoice.status === 'voided')
+                throw new common_1.BadRequestException('Invoice not found or already voided');
+            await tx.invoice.update({ where: { id }, data: { status: 'voided' } });
             for (const line of invoice.lines) {
                 await tx.warehouseStock.upsert({
                     where: {
@@ -119,7 +119,7 @@ let InvoicesService = class InvoicesService {
                         productId: line.productId,
                         toWarehouseId: invoice.warehouseId,
                         quantity: line.qty,
-                        type: "IN",
+                        type: 'IN',
                         reason: `Voided Invoice ${invoice.invoiceNumber}`,
                         referenceId: invoice.id,
                     },
@@ -132,8 +132,8 @@ let InvoicesService = class InvoicesService {
                     data: { balance: { decrement: remainingValue } },
                 });
             }
-            await this.audit.log(userId, "VOID", "Invoice", invoice.id, {
-                reason: "System Void",
+            await this.audit.log(userId, 'VOID', 'Invoice', invoice.id, {
+                reason: 'System Void',
             });
             return invoice;
         });
@@ -153,23 +153,23 @@ let InvoicesController = class InvoicesController {
         return this.service.findAll();
     }
     async create(data, req) {
-        return this.service.create(data, req.user?.id || "system");
+        return this.service.create(data, req.user?.id || 'system');
     }
     async void(id, req) {
-        return this.service.void(id, req.user?.id || "system");
+        return this.service.void(id, req.user?.id || 'system');
     }
 };
 exports.InvoicesController = InvoicesController;
 __decorate([
     (0, common_1.Get)(),
-    (0, permission_guard_1.Permissions)("invoices", "view"),
+    (0, permission_guard_1.Permissions)('invoices', 'view'),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], InvoicesController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Post)(),
-    (0, permission_guard_1.Permissions)("invoices", "create"),
+    (0, permission_guard_1.Permissions)('invoices', 'create'),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
@@ -177,19 +177,19 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], InvoicesController.prototype, "create", null);
 __decorate([
-    (0, common_1.Patch)(":id/void"),
-    (0, permission_guard_1.Permissions)("invoices", "edit"),
-    __param(0, (0, common_1.Param)("id")),
+    (0, common_1.Patch)(':id/void'),
+    (0, permission_guard_1.Permissions)('invoices', 'edit'),
+    __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], InvoicesController.prototype, "void", null);
 exports.InvoicesController = InvoicesController = __decorate([
-    (0, swagger_1.ApiTags)("Invoices"),
+    (0, swagger_1.ApiTags)('Invoices'),
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, permission_guard_1.PermissionsGuard),
-    (0, common_1.Controller)("invoices"),
+    (0, common_1.Controller)('invoices'),
     __metadata("design:paramtypes", [InvoicesService])
 ], InvoicesController);
 let InvoicesModule = class InvoicesModule {

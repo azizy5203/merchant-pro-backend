@@ -9,18 +9,25 @@ import { Permissions, PermissionsGuard } from '../auth/permission.guard';
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller('audit-logs')
 export class AuditLogController {
-    constructor(private readonly auditLogService: AuditLogService) { }
+  constructor(private readonly auditLogService: AuditLogService) {}
 
-    @Get()
-    @Permissions('auditLogs', 'view')
-    findAll(
-        @Query('from') from?: string,
-        @Query('to') to?: string,
-        @Query('userId') userId?: string,
-        @Query('action') action?: string,
-        @Query('module') module?: string,
-        @Query('q') q?: string,
-    ) {
-        return this.auditLogService.findAll({ from, to, userId, action, module, q });
-    }
+  @Get()
+  @Permissions('auditLogs', 'view')
+  findAll(
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+    @Query('userId') userId?: string,
+    @Query('action') action?: string,
+    @Query('module') module?: string,
+    @Query('q') q?: string,
+  ) {
+    return this.auditLogService.findAll({
+      from,
+      to,
+      userId,
+      action,
+      module,
+      q,
+    });
+  }
 }

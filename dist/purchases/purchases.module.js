@@ -27,7 +27,7 @@ let PurchasesService = class PurchasesService {
     async findAll() {
         return this.prisma.purchase.findMany({
             include: { supplier: true, warehouse: true },
-            orderBy: { date: "desc" },
+            orderBy: { date: 'desc' },
         });
     }
     async create(data, userId) {
@@ -73,7 +73,7 @@ let PurchasesService = class PurchasesService {
                         productId: line.productId,
                         toWarehouseId: header.warehouseId,
                         quantity: Number(line.qty) || 0,
-                        type: "IN",
+                        type: 'IN',
                         reason: `Purchase ${header.invoiceNumber}`,
                         referenceId: purchase.id,
                     },
@@ -86,7 +86,7 @@ let PurchasesService = class PurchasesService {
                     data: { balance: { increment: remainingValue } },
                 });
             }
-            await this.audit.log(userId, "CREATE", "Purchase", purchase.id, purchase);
+            await this.audit.log(userId, 'CREATE', 'Purchase', purchase.id, purchase);
             return purchase;
         });
     }
@@ -96,9 +96,9 @@ let PurchasesService = class PurchasesService {
                 where: { id },
                 include: { lines: true },
             });
-            if (!purchase || purchase.status === "voided")
-                throw new common_1.BadRequestException("Purchase not found or already voided");
-            await tx.purchase.update({ where: { id }, data: { status: "voided" } });
+            if (!purchase || purchase.status === 'voided')
+                throw new common_1.BadRequestException('Purchase not found or already voided');
+            await tx.purchase.update({ where: { id }, data: { status: 'voided' } });
             for (const line of purchase.lines) {
                 const stock = await tx.warehouseStock.findUnique({
                     where: {
@@ -119,7 +119,7 @@ let PurchasesService = class PurchasesService {
                         productId: line.productId,
                         fromWarehouseId: purchase.warehouseId,
                         quantity: line.qty,
-                        type: "OUT",
+                        type: 'OUT',
                         reason: `Voided Purchase ${purchase.invoiceNumber}`,
                         referenceId: purchase.id,
                     },
@@ -131,8 +131,8 @@ let PurchasesService = class PurchasesService {
                     data: { balance: { decrement: Number(purchase.remaining) } },
                 });
             }
-            await this.audit.log(userId, "VOID", "Purchase", purchase.id, {
-                reason: "System Void",
+            await this.audit.log(userId, 'VOID', 'Purchase', purchase.id, {
+                reason: 'System Void',
             });
             return purchase;
         });
@@ -152,23 +152,23 @@ let PurchasesController = class PurchasesController {
         return this.service.findAll();
     }
     async create(data, req) {
-        return this.service.create(data, req.user?.id || "system");
+        return this.service.create(data, req.user?.id || 'system');
     }
     async void(id, req) {
-        return this.service.void(id, req.user?.id || "system");
+        return this.service.void(id, req.user?.id || 'system');
     }
 };
 exports.PurchasesController = PurchasesController;
 __decorate([
     (0, common_1.Get)(),
-    (0, permission_guard_1.Permissions)("purchases", "view"),
+    (0, permission_guard_1.Permissions)('purchases', 'view'),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
 ], PurchasesController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Post)(),
-    (0, permission_guard_1.Permissions)("purchases", "create"),
+    (0, permission_guard_1.Permissions)('purchases', 'create'),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
@@ -176,19 +176,19 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], PurchasesController.prototype, "create", null);
 __decorate([
-    (0, common_1.Patch)(":id/void"),
-    (0, permission_guard_1.Permissions)("purchases", "edit"),
-    __param(0, (0, common_1.Param)("id")),
+    (0, common_1.Patch)(':id/void'),
+    (0, permission_guard_1.Permissions)('purchases', 'edit'),
+    __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", Promise)
 ], PurchasesController.prototype, "void", null);
 exports.PurchasesController = PurchasesController = __decorate([
-    (0, swagger_1.ApiTags)("Purchase Invoices"),
+    (0, swagger_1.ApiTags)('Purchase Invoices'),
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, permission_guard_1.PermissionsGuard),
-    (0, common_1.Controller)("purchases"),
+    (0, common_1.Controller)('purchases'),
     __metadata("design:paramtypes", [PurchasesService])
 ], PurchasesController);
 let PurchasesModule = class PurchasesModule {

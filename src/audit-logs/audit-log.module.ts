@@ -4,8 +4,8 @@ import { AuditLogController } from './audit-log.controller';
 
 @Global()
 @Module({
-    providers: [AuditLogService],
-    controllers: [AuditLogController],
-    exports: [AuditLogService],
+  providers: [AuditLogService],
+  controllers: [AuditLogController],
+  exports: [AuditLogService],
 })
-export class AuditLogModule { }
+export class AuditLogModule {}

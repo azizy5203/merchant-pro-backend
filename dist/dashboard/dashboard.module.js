@@ -33,13 +33,23 @@ let DashboardService = class DashboardService {
             _sum: { grandTotal: true },
         });
         const profit = await this.prisma.invoiceLine.aggregate({
-            where: { invoice: { date: { gte: start, lte: end }, status: { not: 'voided' } } },
+            where: {
+                invoice: { date: { gte: start, lte: end }, status: { not: 'voided' } },
+            },
             _sum: { profitPerUnit: true },
         });
-        const clientDebt = await this.prisma.client.aggregate({ _sum: { balance: true } });
-        const supplierDebt = await this.prisma.supplier.aggregate({ _sum: { balance: true } });
-        const activeClients = await this.prisma.client.count({ where: { status: true } });
-        const pendingDisbursements = await this.prisma.disbursement.count({ where: { status: 'pending' } });
+        const clientDebt = await this.prisma.client.aggregate({
+            _sum: { balance: true },
+        });
+        const supplierDebt = await this.prisma.supplier.aggregate({
+            _sum: { balance: true },
+        });
+        const activeClients = await this.prisma.client.count({
+            where: { status: true },
+        });
+        const pendingDisbursements = await this.prisma.disbursement.count({
+            where: { status: 'pending' },
+        });
         return {
             totalSales: Number(sales._sum.grandTotal || 0),
             totalPurchases: Number(purchases._sum.grandTotal || 0),
@@ -58,60 +68,74 @@ let DashboardService = class DashboardService {
         ];
     }
     async getTopProducts() {
-        return this.prisma.invoiceLine.groupBy({
+        return this.prisma.invoiceLine
+            .groupBy({
             by: ['productId'],
             _sum: { qty: true },
             orderBy: { _sum: { qty: 'desc' } },
             take: 5,
-        }).then(async (groups) => {
+        })
+            .then(async (groups) => {
             return Promise.all(groups.map(async (g) => {
-                const p = await this.prisma.product.findUnique({ where: { id: g.productId } });
+                const p = await this.prisma.product.findUnique({
+                    where: { id: g.productId },
+                });
                 return { name: p?.nameEn, unitsSold: g._sum.qty };
             }));
         });
     }
     async getLowStock() {
-        return this.prisma.warehouseStock.findMany({
+        return this.prisma.warehouseStock
+            .findMany({
             where: { quantity: { lte: 10 } },
             include: { product: true, warehouse: true },
-            take: 10
-        }).then(stocks => stocks.map(s => ({
+            take: 10,
+        })
+            .then((stocks) => stocks.map((s) => ({
             productName: s.product.nameEn,
             warehouseName: s.warehouse.nameEn,
-            qty: s.quantity
+            qty: s.quantity,
         })));
     }
     async getRecentSales() {
-        return this.prisma.invoice.findMany({
+        return this.prisma.invoice
+            .findMany({
             take: 10,
             orderBy: { date: 'desc' },
-            include: { client: true }
-        }).then(invs => invs.map(i => ({
+            include: { client: true },
+        })
+            .then((invs) => invs.map((i) => ({
             ...i,
-            clientName: i.client.name
+            clientName: i.client.name,
         })));
     }
     async getPendingInvoices() {
-        return this.prisma.invoice.findMany({
+        return this.prisma.invoice
+            .findMany({
             where: { status: 'pending', remaining: { gt: 0 } },
             include: { client: true },
             orderBy: { date: { asc: 'asc' } },
-            take: 10
-        }).then(invs => invs.map(i => ({
+            take: 10,
+        })
+            .then((invs) => invs.map((i) => ({
             clientName: i.client.name,
             totalPending: Number(i.remaining),
-            daysOverdue: Math.floor((new Date().getTime() - i.date.getTime()) / (1000 * 3600 * 24))
+            daysOverdue: Math.floor((new Date().getTime() - i.date.getTime()) / (1000 * 3600 * 24)),
         })));
     }
     async getTopClients() {
-        return this.prisma.invoice.groupBy({
+        return this.prisma.invoice
+            .groupBy({
             by: ['clientId'],
             _sum: { paidAmount: true },
             orderBy: { _sum: { paidAmount: 'desc' } },
             take: 5,
-        }).then(async (groups) => {
+        })
+            .then(async (groups) => {
             return Promise.all(groups.map(async (g) => {
-                const c = await this.prisma.client.findUnique({ where: { id: g.clientId } });
+                const c = await this.prisma.client.findUnique({
+                    where: { id: g.clientId },
+                });
                 return { name: c?.name, value: Number(g._sum.paidAmount || 0) };
             }));
         });
@@ -126,13 +150,27 @@ let DashboardController = class DashboardController {
     constructor(service) {
         this.service = service;
     }
-    getKPI() { return this.service.getKPI(); }
-    getSalesChart() { return this.service.getSalesChart(); }
-    getTopProducts() { return this.service.getTopProducts(); }
-    getLowStock() { return this.service.getLowStock(); }
-    getRecentSales() { return this.service.getRecentSales(); }
-    getPendingInvoices() { return this.service.getPendingInvoices(); }
-    getTopClients() { return this.service.getTopClients(); }
+    getKPI() {
+        return this.service.getKPI();
+    }
+    getSalesChart() {
+        return this.service.getSalesChart();
+    }
+    getTopProducts() {
+        return this.service.getTopProducts();
+    }
+    getLowStock() {
+        return this.service.getLowStock();
+    }
+    getRecentSales() {
+        return this.service.getRecentSales();
+    }
+    getPendingInvoices() {
+        return this.service.getPendingInvoices();
+    }
+    getTopClients() {
+        return this.service.getTopClients();
+    }
 };
 exports.DashboardController = DashboardController;
 __decorate([

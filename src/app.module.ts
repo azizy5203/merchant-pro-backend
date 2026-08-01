@@ -38,4 +38,4 @@ import { AuditLogModule } from './audit-logs/audit-log.module';
     DashboardModule,
   ],
 })
-export class AppModule { }
+export class AppModule {}

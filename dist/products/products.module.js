@@ -73,23 +73,90 @@ let ProductsService = class ProductsService {
                     });
                 }
             }
-            return tx.product.findUnique({ where: { id }, include: { stocks: true } });
+            return tx.product.findUnique({
+                where: { id },
+                include: { stocks: true },
+            });
         });
     }
-    remove(id) { return this.prisma.product.delete({ where: { id } }); }
-    async importBulk(rows) {
-        for (const row of rows) {
-            await this.prisma.product.upsert({
-                where: { sku: row.sku || 'N/A' },
-                update: { ...row },
-                create: {
-                    ...row,
-                    unitId: row.unitId || 'piece',
-                    costPrice: parseFloat(row.costPrice) || 0,
-                    sellingPrice: parseFloat(row.sellingPrice) || 0,
-                }
-            });
+    remove(id) {
+        return this.prisma.product.delete({ where: { id } });
+    }
+    normalizeRow(row) {
+        if (!row || typeof row !== 'object')
+            return {};
+        const labelMap = {
+            NameEN: 'nameEn',
+            NameAR: 'nameAr',
+            SKU: 'sku',
+            CostPrice: 'costPrice',
+            ProfitValue: 'profitValue',
+            SellingPrice: 'sellingPrice',
+            UnitId: 'unitId',
+            CategoryId: 'categoryId',
+            SupplierId: 'supplierId',
+        };
+        const out = { ...row };
+        for (const [label, key] of Object.entries(labelMap)) {
+            if (out[label] !== undefined) {
+                out[key] = out[label];
+                delete out[label];
+            }
         }
+        return out;
+    }
+    async importBulk(rows) {
+        const errors = [];
+        let imported = 0;
+        let defaultUnitId = null;
+        for (let i = 0; i < rows.length; i++) {
+            try {
+                const row = this.normalizeRow(rows[i]);
+                const nameEn = String(row.nameEn ?? '').trim();
+                const nameAr = String(row.nameAr ?? '').trim();
+                if (!nameEn || !nameAr) {
+                    errors.push(`Row ${i + 1}: nameEn and nameAr are required`);
+                    continue;
+                }
+                const sku = row.sku ? String(row.sku).trim() : null;
+                if (!row.unitId && !defaultUnitId) {
+                    const unit = await this.prisma.unit.findFirst();
+                    defaultUnitId =
+                        unit?.id ||
+                            (await this.prisma.unit.create({
+                                data: { nameEn: 'Piece', nameAr: 'قطعة' },
+                            })).id;
+                }
+                const data = {
+                    nameEn,
+                    nameAr,
+                    ...(sku ? { sku } : {}),
+                    ...(row.categoryId ? { categoryId: String(row.categoryId) } : {}),
+                    ...(row.supplierId ? { supplierId: String(row.supplierId) } : {}),
+                    unitId: row.unitId ? String(row.unitId) : defaultUnitId,
+                    costPrice: Number(row.costPrice) || 0,
+                    profitType: row.profitType ? String(row.profitType) : 'amount',
+                    profitValue: Number(row.profitValue) || 0,
+                    sellingPrice: Number(row.sellingPrice) || 0,
+                    status: true,
+                };
+                if (sku) {
+                    await this.prisma.product.upsert({
+                        where: { sku },
+                        update: data,
+                        create: data,
+                    });
+                }
+                else {
+                    await this.prisma.product.create({ data });
+                }
+                imported++;
+            }
+            catch (e) {
+                errors.push(`Row ${i + 1}: ${e?.message || 'Unknown error'}`);
+            }
+        }
+        return { imported, errors };
     }
 };
 exports.ProductsService = ProductsService;
@@ -101,12 +168,24 @@ let ProductsController = class ProductsController {
     constructor(service) {
         this.service = service;
     }
-    findAll() { return this.service.findAll(); }
-    findOne(id) { return this.service.findOne(id); }
-    create(data) { return this.service.create(data); }
-    update(id, data) { return this.service.update(id, data); }
-    remove(id) { return this.service.remove(id); }
-    importBulk(body) { return this.service.importBulk(body.rows); }
+    findAll() {
+        return this.service.findAll();
+    }
+    findOne(id) {
+        return this.service.findOne(id);
+    }
+    create(data) {
+        return this.service.create(data);
+    }
+    update(id, data) {
+        return this.service.update(id, data);
+    }
+    remove(id) {
+        return this.service.remove(id);
+    }
+    importBulk(body) {
+        return this.service.importBulk(body.rows);
+    }
 };
 exports.ProductsController = ProductsController;
 __decorate([

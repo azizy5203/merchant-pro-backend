@@ -22,11 +22,21 @@ let UnitsService = class UnitsService {
     constructor(prisma) {
         this.prisma = prisma;
     }
-    findAll() { return this.prisma.unit.findMany(); }
-    findOne(id) { return this.prisma.unit.findUnique({ where: { id } }); }
-    create(data) { return this.prisma.unit.create({ data }); }
-    update(id, data) { return this.prisma.unit.update({ where: { id }, data }); }
-    remove(id) { return this.prisma.unit.delete({ where: { id } }); }
+    findAll() {
+        return this.prisma.unit.findMany();
+    }
+    findOne(id) {
+        return this.prisma.unit.findUnique({ where: { id } });
+    }
+    create(data) {
+        return this.prisma.unit.create({ data });
+    }
+    update(id, data) {
+        return this.prisma.unit.update({ where: { id }, data });
+    }
+    remove(id) {
+        return this.prisma.unit.delete({ where: { id } });
+    }
 };
 exports.UnitsService = UnitsService;
 exports.UnitsService = UnitsService = __decorate([
@@ -37,10 +47,18 @@ let UnitsController = class UnitsController {
     constructor(service) {
         this.service = service;
     }
-    findAll() { return this.service.findAll(); }
-    create(data) { return this.service.create(data); }
-    update(id, data) { return this.service.update(id, data); }
-    remove(id) { return this.service.remove(id); }
+    findAll() {
+        return this.service.findAll();
+    }
+    create(data) {
+        return this.service.create(data);
+    }
+    update(id, data) {
+        return this.service.update(id, data);
+    }
+    remove(id) {
+        return this.service.remove(id);
+    }
 };
 exports.UnitsController = UnitsController;
 __decorate([

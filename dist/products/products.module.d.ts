@@ -174,7 +174,11 @@ export declare class ProductsService {
         createdAt: Date;
         updatedAt: Date;
     }, never, import("@prisma/client/runtime/library").DefaultArgs>;
-    importBulk(rows: any[]): Promise<void>;
+    private normalizeRow;
+    importBulk(rows: any[]): Promise<{
+        imported: number;
+        errors: string[];
+    }>;
 }
 export declare class ProductsController {
     private readonly service;
@@ -353,7 +357,10 @@ export declare class ProductsController {
     }, never, import("@prisma/client/runtime/library").DefaultArgs>;
     importBulk(body: {
         rows: any[];
-    }): Promise<void>;
+    }): Promise<{
+        imported: number;
+        errors: string[];
+    }>;
 }
 export declare class ProductsModule {
 }

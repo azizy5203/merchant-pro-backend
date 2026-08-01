@@ -1,4 +1,4 @@
-import { PrismaService } from "../prisma/prisma.service";
+import { PrismaService } from '../prisma/prisma.service';
 export declare class SuppliersService {
     private prisma;
     constructor(prisma: PrismaService);
@@ -89,6 +89,11 @@ export declare class SuppliersService {
         }[];
         totalDebt: number | import("@prisma/client/runtime/library").Decimal;
     }>;
+    private normalizeRow;
+    importBulk(rows: any[]): Promise<{
+        imported: number;
+        errors: string[];
+    }>;
 }
 export declare class SuppliersController {
     private readonly service;
@@ -152,6 +157,12 @@ export declare class SuppliersController {
         createdAt: Date;
         updatedAt: Date;
     }, never, import("@prisma/client/runtime/library").DefaultArgs>;
+    importBulk(body: {
+        rows: any[];
+    }): Promise<{
+        imported: number;
+        errors: string[];
+    }>;
     update(id: string, data: any): import(".prisma/client").Prisma.Prisma__SupplierClient<{
         id: string;
         name: string;

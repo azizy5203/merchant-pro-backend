@@ -1,5 +1,5 @@
-import { PrismaService } from "../prisma/prisma.service";
-import { AuditLogService } from "../audit-logs/audit-log.service";
+import { PrismaService } from '../prisma/prisma.service';
+import { AuditLogService } from '../audit-logs/audit-log.service';
 export declare class PurchasesService {
     private prisma;
     private audit;

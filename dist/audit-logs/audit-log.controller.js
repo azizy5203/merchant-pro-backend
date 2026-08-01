@@ -23,7 +23,14 @@ let AuditLogController = class AuditLogController {
         this.auditLogService = auditLogService;
     }
     findAll(from, to, userId, action, module, q) {
-        return this.auditLogService.findAll({ from, to, userId, action, module, q });
+        return this.auditLogService.findAll({
+            from,
+            to,
+            userId,
+            action,
+            module,
+            q,
+        });
     }
 };
 exports.AuditLogController = AuditLogController;

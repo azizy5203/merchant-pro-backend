@@ -25,7 +25,7 @@ let DisbursementsService = class DisbursementsService {
     findAll() {
         return this.prisma.disbursement.findMany({
             include: { requester: true },
-            orderBy: { createdAt: "desc" },
+            orderBy: { createdAt: 'desc' },
         });
     }
     create(data, userId) {
@@ -40,13 +40,13 @@ let DisbursementsService = class DisbursementsService {
     async approve(id, userId) {
         return this.prisma.disbursement.update({
             where: { id },
-            data: { status: "approved", approverId: userId },
+            data: { status: 'approved', approverId: userId },
         });
     }
     async reject(id, userId) {
         return this.prisma.disbursement.update({
             where: { id },
-            data: { status: "rejected", approverId: userId },
+            data: { status: 'rejected', approverId: userId },
         });
     }
 };
@@ -63,26 +63,26 @@ let DisbursementsController = class DisbursementsController {
         return this.service.findAll();
     }
     create(data, req) {
-        return this.service.create(data, req.user?.id || "system");
+        return this.service.create(data, req.user?.id || 'system');
     }
     approve(id, req) {
-        return this.service.approve(id, req.user?.id || "system");
+        return this.service.approve(id, req.user?.id || 'system');
     }
     reject(id, req) {
-        return this.service.reject(id, req.user?.id || "system");
+        return this.service.reject(id, req.user?.id || 'system');
     }
 };
 exports.DisbursementsController = DisbursementsController;
 __decorate([
     (0, common_1.Get)(),
-    (0, permission_guard_1.Permissions)("disbursements", "view"),
+    (0, permission_guard_1.Permissions)('disbursements', 'view'),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], DisbursementsController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Post)(),
-    (0, permission_guard_1.Permissions)("disbursements", "create"),
+    (0, permission_guard_1.Permissions)('disbursements', 'create'),
     __param(0, (0, common_1.Body)()),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
@@ -90,28 +90,28 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], DisbursementsController.prototype, "create", null);
 __decorate([
-    (0, common_1.Patch)(":id/approve"),
-    (0, permission_guard_1.Permissions)("disbursements", "edit"),
-    __param(0, (0, common_1.Param)("id")),
+    (0, common_1.Patch)(':id/approve'),
+    (0, permission_guard_1.Permissions)('disbursements', 'edit'),
+    __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], DisbursementsController.prototype, "approve", null);
 __decorate([
-    (0, common_1.Patch)(":id/reject"),
-    (0, permission_guard_1.Permissions)("disbursements", "edit"),
-    __param(0, (0, common_1.Param)("id")),
+    (0, common_1.Patch)(':id/reject'),
+    (0, permission_guard_1.Permissions)('disbursements', 'edit'),
+    __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], DisbursementsController.prototype, "reject", null);
 exports.DisbursementsController = DisbursementsController = __decorate([
-    (0, swagger_1.ApiTags)("Cash Disbursements"),
+    (0, swagger_1.ApiTags)('Cash Disbursements'),
     (0, swagger_1.ApiBearerAuth)(),
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, permission_guard_1.PermissionsGuard),
-    (0, common_1.Controller)("disbursements"),
+    (0, common_1.Controller)('disbursements'),
     __metadata("design:paramtypes", [DisbursementsService])
 ], DisbursementsController);
 let DisbursementsModule = class DisbursementsModule {

@@ -23,46 +23,54 @@ let ReportsService = class ReportsService {
         this.prisma = prisma;
     }
     getDateRange(from, to) {
-        const start = from ? new Date(`${from}T00:00:00.000`) : new Date('1970-01-01T00:00:00.000');
+        const start = from
+            ? new Date(`${from}T00:00:00.000`)
+            : new Date('1970-01-01T00:00:00.000');
         const end = to ? new Date(`${to}T23:59:59.999`) : new Date();
         return {
-            gte: Number.isNaN(start.getTime()) ? new Date('1970-01-01T00:00:00.000') : start,
+            gte: Number.isNaN(start.getTime())
+                ? new Date('1970-01-01T00:00:00.000')
+                : start,
             lte: Number.isNaN(end.getTime()) ? new Date() : end,
         };
     }
     async getSalesReport(from, to) {
         const dateRange = this.getDateRange(from, to);
-        return this.prisma.invoice.findMany({
+        return this.prisma.invoice
+            .findMany({
             where: {
                 date: dateRange,
                 status: { not: 'voided' },
             },
             include: { client: true },
-            orderBy: { date: 'desc' }
-        }).then(invs => invs.map(i => ({
+            orderBy: { date: 'desc' },
+        })
+            .then((invs) => invs.map((i) => ({
             invoiceNumber: i.invoiceNumber,
             date: i.date,
             clientName: i.client.name,
             total: Number(i.grandTotal),
             paid: Number(i.paidAmount),
             remaining: Number(i.remaining),
-            status: i.status
+            status: i.status,
         })));
     }
     async getProductsReport() {
-        return this.prisma.product.findMany({
-            include: { category: true, stocks: { include: { warehouse: true } } }
-        }).then(prods => {
+        return this.prisma.product
+            .findMany({
+            include: { category: true, stocks: { include: { warehouse: true } } },
+        })
+            .then((prods) => {
             const flat = [];
-            prods.forEach(p => {
-                p.stocks.forEach(s => {
+            prods.forEach((p) => {
+                p.stocks.forEach((s) => {
                     flat.push({
                         productName: p.nameEn,
                         category: p.category?.nameEn,
                         warehouse: s.warehouse.nameEn,
                         qty: s.quantity,
                         costPrice: Number(p.costPrice),
-                        sellingPrice: Number(p.sellingPrice)
+                        sellingPrice: Number(p.sellingPrice),
                     });
                 });
             });
@@ -71,13 +79,21 @@ let ReportsService = class ReportsService {
     }
     async getProfitReport(from, to) {
         const dateRange = this.getDateRange(from, to);
-        return this.prisma.invoiceLine.findMany({
+        return this.prisma.invoiceLine
+            .findMany({
             where: { invoice: { date: dateRange, status: { not: 'voided' } } },
-            include: { product: true }
-        }).then(lines => {
+            include: { product: true },
+        })
+            .then((lines) => {
             const map = new Map();
-            lines.forEach(l => {
-                const existing = map.get(l.productId) || { productName: l.product.nameEn, qtySold: 0, revenue: 0, cost: 0, profit: 0 };
+            lines.forEach((l) => {
+                const existing = map.get(l.productId) || {
+                    productName: l.product.nameEn,
+                    qtySold: 0,
+                    revenue: 0,
+                    cost: 0,
+                    profit: 0,
+                };
                 existing.qtySold += l.qty;
                 existing.revenue += Number(l.lineTotal);
                 existing.cost += Number(l.product.costPrice) * l.qty;
@@ -146,11 +162,21 @@ let ReportsController = class ReportsController {
     constructor(service) {
         this.service = service;
     }
-    getSales(from, to) { return this.service.getSalesReport(from, to); }
-    getProducts() { return this.service.getProductsReport(); }
-    getProfit(from, to) { return this.service.getProfitReport(from, to); }
-    getClientDebt(from, to) { return this.service.getDebtReport('client', from, to); }
-    getSupplierDebt(from, to) { return this.service.getDebtReport('supplier', from, to); }
+    getSales(from, to) {
+        return this.service.getSalesReport(from, to);
+    }
+    getProducts() {
+        return this.service.getProductsReport();
+    }
+    getProfit(from, to) {
+        return this.service.getProfitReport(from, to);
+    }
+    getClientDebt(from, to) {
+        return this.service.getDebtReport('client', from, to);
+    }
+    getSupplierDebt(from, to) {
+        return this.service.getDebtReport('supplier', from, to);
+    }
 };
 exports.ReportsController = ReportsController;
 __decorate([

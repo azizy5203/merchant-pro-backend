@@ -19,31 +19,41 @@ let UsersService = class UsersService {
         this.prisma = prisma;
     }
     async onModuleInit() {
-        let adminRole = await this.prisma.role.findUnique({ where: { name: 'Admin' } });
+        let adminRole = await this.prisma.role.findUnique({
+            where: { name: 'Admin' },
+        });
         const modules = [
-            "dashboard",
-            "products",
-            "categories",
-            "units",
-            "clients",
-            "suppliers",
-            "invoices",
-            "purchases",
-            "reports",
-            "disbursements",
-            "users",
-            "warehouses",
-            "stockMovements",
-            "roles",
-            "auditLogs",
+            'dashboard',
+            'products',
+            'categories',
+            'units',
+            'clients',
+            'suppliers',
+            'invoices',
+            'purchases',
+            'reports',
+            'disbursements',
+            'users',
+            'warehouses',
+            'stockMovements',
+            'roles',
+            'auditLogs',
         ];
         const fullPermissions = {};
         modules.forEach((m) => {
-            fullPermissions[m] = { view: true, create: true, edit: true, delete: true, export: true, import: true, print: true };
+            fullPermissions[m] = {
+                view: true,
+                create: true,
+                edit: true,
+                delete: true,
+                export: true,
+                import: true,
+                print: true,
+            };
         });
         if (!adminRole) {
             adminRole = await this.prisma.role.create({
-                data: { name: 'Admin', permissions: fullPermissions }
+                data: { name: 'Admin', permissions: fullPermissions },
             });
         }
         else {
@@ -66,7 +76,9 @@ let UsersService = class UsersService {
                 data: { permissions: merged },
             });
         }
-        const adminUser = await this.prisma.user.findUnique({ where: { email: 'admin@admin.com' } });
+        const adminUser = await this.prisma.user.findUnique({
+            where: { email: 'admin@admin.com' },
+        });
         if (!adminUser) {
             const hashedPassword = await bcrypt.hash('Admin@1234', 10);
             await this.prisma.user.create({
@@ -118,7 +130,9 @@ let UsersService = class UsersService {
         if (String(data.password).length < 6) {
             throw new common_1.BadRequestException('password must be at least 6 characters');
         }
-        const role = await this.prisma.role.findUnique({ where: { id: data.roleId } });
+        const role = await this.prisma.role.findUnique({
+            where: { id: data.roleId },
+        });
         if (!role) {
             throw new common_1.NotFoundException('Role not found');
         }
@@ -161,7 +175,9 @@ let UsersService = class UsersService {
     async update(id, data) {
         const updateData = {
             ...(data?.name !== undefined ? { name: String(data.name) } : {}),
-            ...(data?.email !== undefined ? { email: String(data.email).toLowerCase() } : {}),
+            ...(data?.email !== undefined
+                ? { email: String(data.email).toLowerCase() }
+                : {}),
             ...(data?.phone !== undefined ? { phone: data.phone || null } : {}),
             ...(data?.roleId !== undefined ? { roleId: data.roleId } : {}),
             ...(data?.status !== undefined ? { status: data.status } : {}),

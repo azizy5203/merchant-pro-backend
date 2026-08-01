@@ -22,21 +22,36 @@ let WarehousesService = class WarehousesService {
     constructor(prisma) {
         this.prisma = prisma;
     }
-    findAll() { return this.prisma.warehouse.findMany(); }
-    findOne(id) { return this.prisma.warehouse.findUnique({ where: { id }, include: { stocks: true } }); }
-    create(data) { return this.prisma.warehouse.create({ data }); }
-    update(id, data) { return this.prisma.warehouse.update({ where: { id }, data }); }
-    remove(id) { return this.prisma.warehouse.delete({ where: { id } }); }
+    findAll() {
+        return this.prisma.warehouse.findMany();
+    }
+    findOne(id) {
+        return this.prisma.warehouse.findUnique({
+            where: { id },
+            include: { stocks: true },
+        });
+    }
+    create(data) {
+        return this.prisma.warehouse.create({ data });
+    }
+    update(id, data) {
+        return this.prisma.warehouse.update({ where: { id }, data });
+    }
+    remove(id) {
+        return this.prisma.warehouse.delete({ where: { id } });
+    }
     async getStock(id) {
-        return this.prisma.warehouseStock.findMany({
+        return this.prisma.warehouseStock
+            .findMany({
             where: { warehouseId: id, quantity: { gt: 0 } },
-            include: { product: true }
-        }).then(stocks => stocks.map(s => ({
+            include: { product: true },
+        })
+            .then((stocks) => stocks.map((s) => ({
             id: s.id,
             productId: s.productId,
             productName: s.product.nameEn,
             sku: s.product.sku,
-            quantity: s.quantity
+            quantity: s.quantity,
         })));
     }
 };
@@ -49,12 +64,24 @@ let WarehousesController = class WarehousesController {
     constructor(service) {
         this.service = service;
     }
-    findAll() { return this.service.findAll(); }
-    getStock(id) { return this.service.getStock(id); }
-    findOne(id) { return this.service.findOne(id); }
-    create(data) { return this.service.create(data); }
-    update(id, data) { return this.service.update(id, data); }
-    remove(id) { return this.service.remove(id); }
+    findAll() {
+        return this.service.findAll();
+    }
+    getStock(id) {
+        return this.service.getStock(id);
+    }
+    findOne(id) {
+        return this.service.findOne(id);
+    }
+    create(data) {
+        return this.service.create(data);
+    }
+    update(id, data) {
+        return this.service.update(id, data);
+    }
+    remove(id) {
+        return this.service.remove(id);
+    }
 };
 exports.WarehousesController = WarehousesController;
 __decorate([

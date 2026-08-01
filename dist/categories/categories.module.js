@@ -22,11 +22,24 @@ let CategoriesService = class CategoriesService {
     constructor(prisma) {
         this.prisma = prisma;
     }
-    findAll() { return this.prisma.category.findMany({ include: { parent: true } }); }
-    findOne(id) { return this.prisma.category.findUnique({ where: { id }, include: { parent: true, children: true } }); }
-    create(data) { return this.prisma.category.create({ data }); }
-    update(id, data) { return this.prisma.category.update({ where: { id }, data }); }
-    remove(id) { return this.prisma.category.delete({ where: { id } }); }
+    findAll() {
+        return this.prisma.category.findMany({ include: { parent: true } });
+    }
+    findOne(id) {
+        return this.prisma.category.findUnique({
+            where: { id },
+            include: { parent: true, children: true },
+        });
+    }
+    create(data) {
+        return this.prisma.category.create({ data });
+    }
+    update(id, data) {
+        return this.prisma.category.update({ where: { id }, data });
+    }
+    remove(id) {
+        return this.prisma.category.delete({ where: { id } });
+    }
 };
 exports.CategoriesService = CategoriesService;
 exports.CategoriesService = CategoriesService = __decorate([
@@ -37,10 +50,18 @@ let CategoriesController = class CategoriesController {
     constructor(service) {
         this.service = service;
     }
-    findAll() { return this.service.findAll(); }
-    create(data) { return this.service.create(data); }
-    update(id, data) { return this.service.update(id, data); }
-    remove(id) { return this.service.remove(id); }
+    findAll() {
+        return this.service.findAll();
+    }
+    create(data) {
+        return this.service.create(data);
+    }
+    update(id, data) {
+        return this.service.update(id, data);
+    }
+    remove(id) {
+        return this.service.remove(id);
+    }
 };
 exports.CategoriesController = CategoriesController;
 __decorate([
