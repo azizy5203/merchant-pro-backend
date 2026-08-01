@@ -1,77 +1,98 @@
-# Merchant API
+# ⚙️ Merchant API
 
-Backend for a wholesale merchant management system. It provides a REST API to
-manage customers, suppliers, products, warehouses, stock, sales invoices,
-purchases, disbursements, and reports, with role-based access control and an
-audit trail.
+> The REST API powering the **Merchant wholesale management system** — customers,
+> suppliers, products, warehouses, stock, invoices, purchases, and expenses, with
+> role-based access control and a full audit trail.
 
-## Features
+<p align="center">
+  <img alt="NestJS" src="https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white&style=flat-square">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white&style=flat-square">
+  <img alt="Node" src="https://img.shields.io/badge/Node.js-20+-5FA04E?logo=nodedotjs&logoColor=white&style=flat-square">
+  <img alt="Prisma" src="https://img.shields.io/badge/Prisma-5-2D3748?logo=prisma&logoColor=white&style=flat-square">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white&style=flat-square">
+  <img alt="JWT" src="https://img.shields.io/badge/Auth-JWT-000000?logo=jsonwebtokens&logoColor=white&style=flat-square">
+  <img alt="Swagger" src="https://img.shields.io/badge/Swagger-OpenAPI-85EA2D?logo=swagger&logoColor=white&style=flat-square">
+  <img alt="Jest" src="https://img.shields.io/badge/Jest-30-C21325?logo=jest&logoColor=white&style=flat-square">
+  <img alt="ESLint" src="https://img.shields.io/badge/ESLint-9-4B32C3?logo=eslint&logoColor=white&style=flat-square">
+</p>
 
-- **Authentication & authorization** — JWT login with role-based permission
-  guards (`@Permissions(...)`) per endpoint.
-- **Master data** — categories (with hierarchy), units, suppliers, clients,
-  warehouses, and products with SKUs.
-- **Sales invoices** — create invoices with line items, discounts, partial
-  payment, and automatic stock deduction + client balance tracking.
-- **Purchases** — create purchases with line items, stock increase, cost-price
-  update, and supplier balance tracking.
-- **Inventory** — per-warehouse stock (`WarehouseStock`) and stock movement log.
-- **Disbursements** — expense requests with pending/approved/rejected workflow.
-- **Reports & dashboard** — product/profit/debt reports and KPI dashboard.
-- **Audit log** — every create/update/delete is recorded with the acting user.
-- **Import** — bulk-import clients, suppliers, and products from spreadsheets.
-- **Swagger docs** — interactive API documentation at `/docs`.
+---
 
-## Tech stack
+## ✨ Highlights
 
-- [NestJS](https://nestjs.com) 11 (Node.js 20+, TypeScript, strict mode)
-- [Prisma](https://www.prisma.io) ORM with **PostgreSQL**
-- [passport-jwt](https://www.npmjs.com/package/passport-jwt) for authentication
-- [class-validator](https://github.com/typestack/class-validator) /
-  [class-transformer](https://github.com/typestack/class-transformer) for DTO
-  validation (global `ValidationPipe` with `whitelist` + `transform`)
-- [bcrypt](https://www.npmjs.com/package/bcrypt) for password hashing
-- [@nestjs/swagger](https://www.npmjs.com/package/@nestjs/swagger) for OpenAPI
-- [jest](https://jestjs.io) / supertest for unit and e2e tests
-- [eslint](https://eslint.org) + [prettier](https://prettier.io) for linting and
-  formatting
+- 🔐 **JWT auth + permission guards** — every endpoint is gated by role via the
+  `@Permissions(...)` decorator.
+- 🧾 **Invoices & purchases** — line items, discounts, partial payments, with
+  automatic stock updates and client/supplier balance tracking.
+- 📦 **Real-time inventory** — per-warehouse stock levels and a full stock
+  movement log.
+- 📊 **Reports & KPIs** — product, profit, and debt reports plus a dashboard API.
+- 📥 **Excel import** — bulk-import clients, suppliers, and products.
+- 🕵️ **Audit trail** — every create/update/delete is logged with the acting user.
+- 📖 **Swagger docs** — interactive API explorer at `/docs`.
 
-## Project structure
+## 🗺️ Features
+
+| Area | What it covers |
+| --- | --- |
+| 🔑 Authentication | JWT login, current-user, guards |
+| 👥 Users & Roles | Staff accounts, role permission sets |
+| 🗂️ Categories | Hierarchical categories (EN/AR) |
+| 📏 Units | Units of measure |
+| 🚚 Suppliers | Vendors + running balance |
+| 🤝 Clients | Customers + running balance |
+| 🏬 Warehouses | Locations + stock |
+| 📦 Products | Catalog, pricing, SKUs, stock |
+| 🧾 Invoices | Create, void, client statement |
+| 📥 Purchases | Create, void, supplier statement |
+| 💸 Disbursements | Expense requests & approvals |
+| 📈 Reports / Dashboard | Profit, debt, top products & clients |
+| 🕵️ Audit Logs | Activity trail |
+
+## 🧰 Tech Stack
+
+- 🐦 **NestJS 11** — modular, testable backend (TypeScript, **strict mode**)
+- 🗄️ **Prisma ORM** + **PostgreSQL** — type-safe database access
+- 🔑 **passport-jwt** — stateless bearer-token auth
+- ✅ **class-validator** / **class-transformer** — DTO validation via global
+  `ValidationPipe` (`whitelist` + `transform`)
+- 🔒 **bcrypt** — password hashing
+- 📖 **@nestjs/swagger** — auto-generated OpenAPI docs
+- 🧪 **Jest** + **supertest** — unit & e2e tests
+- 🧹 **ESLint** + **Prettier** — clean, consistent code
+
+## 🏗️ Project Structure
 
 ```
 src/
-├── main.ts                  # Bootstrap, global prefix (/api), CORS, ValidationPipe, Swagger
+├── main.ts                  # Bootstrap, /api prefix, CORS, ValidationPipe, Swagger
 ├── app.module.ts            # Root module wiring all feature modules
-├── common/                  # Shared types and helpers
+├── common/                  # Shared types & helpers
 ├── prisma/                  # PrismaService + module
 ├── auth/                    # Login, JWT strategy, guards
-├── users/                   # User management
-├── roles/                   # Roles + permission sets
-├── categories/              # Category hierarchy
-├── units/                   # Units of measure
-├── suppliers/               # Suppliers + balance
-├── clients/                 # Clients + balance
-├── warehouses/              # Warehouses
-├── products/                # Products + stock
-├── invoices/                # Sales invoices (create, void, statement)
-├── purchases/               # Purchases (create, void, statement)
-├── disbursements/           # Expense requests
-├── reports/                 # Product/profit/debt reports
-├── dashboard/               # KPIs and charts
+├── users/  roles/           # Users, roles & permissions
+├── categories/  units/      # Master data
+├── suppliers/  clients/     # Vendors & customers (+ balances)
+├── warehouses/  products/   # Locations, stock & catalog
+├── invoices/  purchases/    # Sales & purchase documents
+├── disbursements/           # Expense workflow
+├── reports/  dashboard/     # Insights & KPIs
 └── audit-logs/              # Audit trail
 prisma/schema.prisma         # Database schema
 test/                        # e2e tests
 ```
 
 Each feature module is split into `*.controller.ts`, `*.service.ts`,
-`*.module.ts`, and a `*.dto.ts` (or `dto.ts`) file containing request DTOs.
+`*.module.ts`, and a `*.dto.ts` (or `dto.ts`) file for request/response shapes.
 
-## Prerequisites
+## 🚀 Getting Started
+
+### Prerequisites
 
 - Node.js 20+ and npm
-- A PostgreSQL database (local or hosted, e.g. Supabase)
+- A **PostgreSQL** database (local or hosted — e.g. Supabase)
 
-## Setup
+### Setup
 
 1. Install dependencies:
 
@@ -79,8 +100,7 @@ Each feature module is split into `*.controller.ts`, `*.service.ts`,
    npm install
    ```
 
-2. Create a `.env` file (see `.env` example below) with your database
-   credentials and secrets:
+2. Create a `.env` file with your database credentials and secrets:
 
    ```env
    DATABASE_URL=postgresql://USER:PASSWORD@HOST:PORT/DATABASE?schema=public&pgbouncer=true&connection_limit=1
@@ -89,101 +109,97 @@ Each feature module is split into `*.controller.ts`, `*.service.ts`,
    PORT=3001
    ```
 
-   - `DATABASE_URL` is the connection string Prisma uses for the pooler
-     (PgBouncer-style). `DIRECT_URL` is the direct connection used for
-     migrations/admin queries — this is the standard layout for PostgreSQL
-     behind a connection pooler such as Supabase's.
+   - `DATABASE_URL` — pooled connection string (PgBouncer-style).
+   - `DIRECT_URL` — direct connection for migrations/admin queries.
+   - This is the standard layout for PostgreSQL behind a pooler such as
+     **Supabase's**.
 
-3. Generate the Prisma client and sync the schema to the database:
+3. Generate the Prisma client and sync the schema:
 
    ```bash
    npx prisma generate
    npx prisma db push
    ```
 
-   If you use migrations instead, run `npx prisma migrate dev`.
+   (Prefer migrations? Run `npx prisma migrate dev` instead.)
 
 4. Run the application:
 
    ```bash
-   # development
-   npm run start
-
-   # watch mode
-   npm run start:dev
-
-   # production build + run
-   npm run build
-   npm run start:prod
+   npm run start       # development
+   npm run start:dev   # watch mode
+   npm run build       # production build
+   npm run start:prod  # run the build
    ```
 
-The API listens on `http://localhost:3001/api` by default and serves Swagger
-docs at `http://localhost:3001/docs`.
+The API listens on `http://localhost:3001/api` and serves Swagger docs at
+`http://localhost:3001/docs`.
 
-## Scripts
+## 📜 Scripts
 
-| Command              | Description                       |
-| -------------------- | --------------------------------- |
-| `npm run start`      | Run in development mode           |
-| `npm run start:dev`  | Run with hot reload               |
-| `npm run build`      | Compile to `dist/`                |
-| `npm run start:prod` | Run the compiled build            |
-| `npm run lint`       | Lint and auto-fix                 |
-| `npm run format`     | Format with Prettier              |
-| `npm test`           | Run unit tests                    |
-| `npm run test:e2e`   | Run e2e tests                     |
-| `npm run test:cov`   | Run unit tests with coverage      |
+| Command | Description |
+| --- | --- |
+| `npm run start` | Run in development mode |
+| `npm run start:dev` | Run with hot reload |
+| `npm run build` | Compile to `dist/` |
+| `npm run start:prod` | Run the compiled build |
+| `npm run lint` | Lint and auto-fix |
+| `npm run format` | Format with Prettier |
+| `npm test` | Run unit tests |
+| `npm run test:e2e` | Run e2e tests |
+| `npm run test:cov` | Run unit tests with coverage |
 
-## API
+## 🔌 API
 
 - All routes are prefixed with `/api`.
-- Protected routes require a `Bearer` token obtained from
-  `POST /api/auth/login`.
-- Role permissions gate feature access via `@Permissions(...)` decorators.
+- Protected routes require a `Bearer` token from `POST /api/auth/login`.
+- Access is gated per endpoint by role permissions (`@Permissions(...)`).
 
-### Main resources
+| Resource | Base path |
+| --- | --- |
+| 🔑 Auth | `/api/auth` |
+| 👥 Users | `/api/users` |
+| 🛡️ Roles | `/api/roles` |
+| 🗂️ Categories | `/api/categories` |
+| 📏 Units | `/api/units` |
+| 🚚 Suppliers | `/api/suppliers` |
+| 🤝 Clients | `/api/clients` |
+| 🏬 Warehouses | `/api/warehouses` |
+| 📦 Products | `/api/products` |
+| 🧾 Invoices | `/api/invoices` |
+| 📥 Purchases | `/api/purchases` |
+| 💸 Disbursements | `/api/disbursements` |
+| 📈 Reports | `/api/reports` |
+| 📊 Dashboard | `/api/dashboard` |
+| 🕵️ Audit Logs | `/api/audit-logs` |
 
-| Resource             | Base path              |
-| -------------------- | ---------------------- |
-| Auth                 | `/api/auth`            |
-| Users                | `/api/users`           |
-| Roles                | `/api/roles`           |
-| Categories           | `/api/categories`      |
-| Units                | `/api/units`           |
-| Suppliers            | `/api/suppliers`       |
-| Clients              | `/api/clients`         |
-| Warehouses           | `/api/warehouses`      |
-| Products             | `/api/products`        |
-| Invoices             | `/api/invoices`        |
-| Purchases            | `/api/purchases`       |
-| Disbursements        | `/api/disbursements`   |
-| Reports              | `/api/reports`         |
-| Dashboard            | `/api/dashboard`       |
-| Audit logs           | `/api/audit-logs`      |
+Interactive OpenAPI documentation is available at **`/docs`**.
 
-Interactive documentation is generated with Swagger and available at `/docs`.
-
-## Tests
+## 🧪 Tests
 
 ```bash
 npm test         # unit tests
 npm run test:e2e # e2e tests
 ```
 
-## Hosting & deployment
+## ☁️ Hosting & Deployment
 
-This is a standard NestJS application and can be deployed to any Node.js
-platform that provides Node 20+ (e.g. Render, Railway, Fly.io, AWS, or a VPS).
+A standard NestJS app — deploy to any Node.js platform (Render, Railway,
+Fly.io, AWS, or a VPS).
 
 Production checklist:
 
 1. Build the app: `npm run build`.
-2. Set the environment variables (`DATABASE_URL`, `DIRECT_URL`,
-   `JWT_SECRET`, `PORT`) on the hosting platform.
+2. Set the environment variables (`DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`,
+   `PORT`) on the hosting platform.
 3. Run `npx prisma migrate deploy` (or `prisma db push`) against the production
    database during deployment.
-4. Start with `node dist/main` (the `npm run start:prod` script).
+4. Start with `node dist/main` (`npm run start:prod`).
 
-The database is expected to be PostgreSQL. The `DIRECT_URL` / `DATABASE_URL`
-split supports hosted Postgres behind a connection pooler (such as Supabase),
-with `directUrl` used for schema operations and the pooled URL used at runtime.
+The database is **PostgreSQL**. The `DATABASE_URL` / `DIRECT_URL` split
+supports hosted Postgres behind a connection pooler (e.g. Supabase), with
+`directUrl` used for schema operations and the pooled URL used at runtime.
+
+## 🔗 Related
+
+- **Frontend dashboard** — [merchant-pro-frontend](https://github.com/azizy5203/merchant-pro-frontend) (React + Vite + Tailwind)
